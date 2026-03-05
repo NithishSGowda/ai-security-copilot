@@ -372,6 +372,11 @@ def display_results():
                         explainer = VulnerabilityExplainer()
                         explanation = explainer.explain(vuln)
                         
+                        # Debug: Show what we got
+                        if explanation and explanation.get('error'):
+                            st.error(f"❌ {explanation.get('message', 'Unknown error')}")
+                            return
+                        
                         if explanation and explanation.get('problem'):
                             # Display structured explanation
                             st.markdown("---")
@@ -410,13 +415,14 @@ def display_results():
                             with st.expander("📄 View Full AI Analysis"):
                                 st.markdown(explanation.get('full_explanation', 'N/A'))
                         else:
-                            st.error("❌ AI analysis failed. Check if Ollama is running: `ollama serve`")
-                            st.info("💡 Verify Ollama status: http://localhost:11434")
+                            st.error("❌ AI returned empty response. Ollama may not be responding properly.")
+                            st.info("💡 Try: Open Ollama app from Start Menu, or visit http://localhost:11434")
                             if explanation:
-                                st.code(str(explanation), language='json')
+                                with st.expander("Debug Info"):
+                                    st.json(explanation)
                     except Exception as e:
                         st.error(f"❌ Error during AI analysis: {str(e)}")
-                        st.info("💡 Make sure Ollama is running: `ollama serve`")
+                        st.info("💡 Make sure Ollama app is running (check system tray)")
         
         # Export
         st.markdown("---")
