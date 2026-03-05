@@ -1,0 +1,110 @@
+name: Security Scan
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+  schedule:
+    # Run daily at 2 AM
+    - cron: '0 2 * * *'
+
+jobs:
+  security-scan:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.10'
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install bandit semgrep requests
+    
+    - name: Install Trivy
+      run: |
+        wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | sudo apt-key add -
+        echo "deb https://aquasecurity.github.io/trivy-repo/deb $(lsb_release -sc) main" | sudo tee -a /etc/apt/sources.list.d/trivy.list
+        sudo apt-get update
+        sudo apt-get install trivy
+    
+    - name: Run Security Scan
+      env:
+        GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      run: |
+        python main.py --path . --output security-results.json
+    
+    - name: Check for Critical Vulnerabilities
+      run: |
+        python -c "
+        import json
+        import sys
+        
+        with open('security-results.json', 'r') as f:
+            data = json.load(f)
+        
+        critical = data['summary']['by_severity'].get('CRITICAL', 0)
+        high = data['summary']['by_severity'].get('HIGH', 0)
+        
+        print(f'Critical: {critical}, High: {high}')
+        
+        if critical > 0:
+            print('❌ CRITICAL vulnerabilities found! Build failed.')
+            sys.exit(1)
+        elif high > 5:
+            print('⚠️ Too many HIGH vulnerabilities found! Build failed.')
+            sys.exit(1)
+        else:
+            print('✅ Security scan passed!')
+        "
+    
+    - name: Upload Scan Results
+      if: always()
+      uses: actions/upload-artifact@v3
+      with:
+        name: security-scan-results
+        path: security-results.json
+    
+    - name: Comment on PR
+      if: github.event_name == 'pull_request'
+      uses: actions/github-script@v6
+      with:
+        script: |
+          const fs = require('fs');
+          const data = JSON.parse(fs.readFileSync('security-results.json', 'utf8'));
+          
+          const summary = data.summary;
+          const total = summary.total_vulnerabilities;
+          const critical = summary.by_severity.CRITICAL || 0;
+          const high = summary.by_severity.HIGH || 0;
+          const medium = summary.by_severity.MEDIUM || 0;
+          const low = summary.by_severity.LOW || 0;
+          
+          const comment = `## 🛡️ Security Scan Results
+          
+          **Total Vulnerabilities:** ${total}
+          
+          | Severity | Count |
+          |----------|-------|
+          | 🔴 Critical | ${critical} |
+          | 🟠 High | ${high} |
+          | 🟡 Medium | ${medium} |
+          | 🟢 Low | ${low} |
+          
+          ${critical > 0 ? '❌ **Action Required:** Fix critical vulnerabilities before merging!' : ''}
+          ${high > 5 ? '⚠️ **Warning:** High number of high-severity issues!' : ''}
+          ${total === 0 ? '✅ **Great job!** No vulnerabilities found!' : ''}
+          `;
+          
+          github.rest.issues.createComment({
+            issue_number: context.issue.number,
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            body: comment
+          });

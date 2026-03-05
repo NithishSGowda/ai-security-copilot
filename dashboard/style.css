@@ -1,0 +1,148 @@
+/* Professional Clean Theme */
+
+.stApp {
+    background: #0f172a;
+    color: #e2e8f0;
+}
+
+/* Headers */
+h1 {
+    color: #3b82f6 !important;
+    font-weight: 700 !important;
+    text-align: center;
+}
+
+h2, h3 {
+    color: #60a5fa !important;
+    font-weight: 600 !important;
+}
+
+/* Sidebar */
+[data-testid="stSidebar"] {
+    background: #1e293b;
+    border-right: 1px solid #334155;
+}
+
+[data-testid="stSidebar"] > div:first-child {
+    background: transparent;
+}
+
+/* Buttons */
+.stButton > button {
+    background: #3b82f6;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 24px;
+    font-weight: 600;
+    width: 100%;
+}
+
+.stButton > button:hover {
+    background: #2563eb;
+}
+
+/* Metrics */
+.stMetric {
+    background: #1e293b;
+    padding: 20px;
+    border-radius: 10px;
+    border: 1px solid #334155;
+}
+
+[data-testid="stMetricValue"] {
+    font-size: 2rem !important;
+    font-weight: 700 !important;
+    color: #3b82f6 !important;
+}
+
+/* Input Fields */
+.stTextInput > div > div > input,
+.stSelectbox > div > div > select {
+    background: #1e293b !important;
+    border: 1px solid #334155 !important;
+    border-radius: 8px !important;
+    color: #e2e8f0 !important;
+    padding: 10px !important;
+}
+
+.stTextInput > div > div > input:focus,
+.stSelectbox > div > div > select:focus {
+    border-color: #3b82f6 !important;
+}
+
+/* Progress Bar */
+.stProgress > div > div > div {
+    background: #3b82f6;
+    border-radius: 5px;
+}
+
+/* Data Tables */
+.dataframe {
+    background: #1e293b !important;
+    border-radius: 10px !important;
+    border: 1px solid #334155 !important;
+}
+
+.dataframe thead tr th {
+    background: #334155 !important;
+    color: #e2e8f0 !important;
+    font-weight: 600 !important;
+    padding: 12px !important;
+}
+
+.dataframe tbody tr:hover {
+    background: #334155 !important;
+}
+
+/* Alert Boxes */
+.stAlert {
+    background: #1e293b !important;
+    border-radius: 8px !important;
+    border-left: 4px solid !important;
+}
+
+/* Code Blocks */
+.stCodeBlock {
+    background: #1e293b !important;
+    border: 1px solid #334155 !important;
+    border-radius: 8px !important;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: #1e293b;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #475569;
+}
+
+/* Cards */
+div[data-testid="column"] > div {
+    background: #1e293b;
+    padding: 20px;
+    border-radius: 10px;
+    border: 1px solid #334155;
+}
+
+/* Expander */
+.streamlit-expanderHeader {
+    background: #1e293b !important;
+    border-radius: 8px !important;
+    border: 1px solid #334155 !important;
+}
+
+.streamlit-expanderHeader:hover {
+    background: #334155 !important;
+}

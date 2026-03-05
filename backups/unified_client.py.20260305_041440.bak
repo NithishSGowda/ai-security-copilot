@@ -1,0 +1,109 @@
+"""Unified AI client supporting multiple backends."""
+from typing import Optional
+import os
+
+
+class UnifiedAIClient:
+    """Unified client supporting Ollama, OpenAI, and local models."""
+    
+    def __init__(self, backend: str = "auto", model: str = None):
+        """
+        Initialize AI client.
+        
+        Args:
+            backend: "ollama", "openai", or "auto" (auto-detect)
+            model: Model name (optional)
+        """
+        self.backend = backend
+        self.model = model
+        self.client = None
+        
+        if backend == "auto":
+            self._auto_detect()
+        else:
+            self._init_backend(backend)
+    
+    def _auto_detect(self):
+        """Auto-detect available backend."""
+        # Try Groq first (free!)
+        if os.getenv("GROQ_API_KEY"):
+            self._init_backend("groq")
+            return
+        
+        # Try OpenAI
+        if os.getenv("OPENAI_API_KEY"):
+            self._init_backend("openai")
+            return
+        
+        # Try Ollama
+        try:
+            from .ollama_client import OllamaClient
+            client = OllamaClient()
+            if client.check_connection():
+                self._init_backend("ollama")
+                return
+except Exception as e: logging.error(f"An error occurred: {e}")
+            pass
+        
+        # Fallback to mock
+        self._init_backend("mock")
+    
+    def _init_backend(self, backend: str):
+        """Initialize specific backend."""
+        self.backend = backend
+        
+        if backend == "groq":
+            from .groq_client import GroqClient
+            self.client = GroqClient(model=self.model or "llama-3.3-70b-versatile")
+        
+        elif backend == "ollama":
+            from .ollama_client import OllamaClient
+            self.client = OllamaClient(model=self.model or "llama3")
+        
+        elif backend == "openai":
+            from .openai_client import OpenAIClient
+            self.client = OpenAIClient(model=self.model or "gpt-3.5-turbo")
+        
+        elif backend == "mock":
+            self.client = MockAIClient()
+    
+    def generate(self, prompt: str) -> Optional[str]:
+        """Generate text using configured backend."""
+        if self.client:
+            return self.client.generate(prompt)
+        return "No AI backend available"
+    
+    def check_connection(self) -> bool:
+        """Check if backend is available."""
+        if self.client:
+            return self.client.check_connection()
+        return False
+    
+    def get_backend_name(self) -> str:
+        """Get current backend name."""
+        return self.backend
+
+
+class MockAIClient:
+    """Mock AI client for when no backend is available."""
+    
+    def generate(self, prompt: str) -> str:
+        """Return basic security advice."""
+        return """AI Backend Not Available
+
+To enable AI features, choose one FREE option:
+
+1. Groq (RECOMMENDED - FREE & FAST):
+   - Get free API key: https://console.groq.com/
+   - 14,400 requests/day FREE!
+   - Set: GROQ_API_KEY=your-key
+
+2. Ollama (Free - Local):
+   - Install from: https://ollama.ai/
+   - Run: ollama pull llama3
+   - Start: ollama serve
+
+For now, review the vulnerability description from the scanner."""
+    
+    def check_connection(self) -> bool:
+        return False
